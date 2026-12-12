@@ -193,6 +193,8 @@ class AniMangaBot(Plugin):
 
         content = await self.fmt.prepare_message(main_result, [])
         if content:
+            content["m.url_previews"] = []
+
             await bot_message.edit(content)
         else:
             self.log.error("Error during preparation of the edit summary.")
@@ -261,7 +263,7 @@ class AniMangaBot(Plugin):
 
         content = await self.fmt.prepare_message(main_result, results)
         if content:
-            await evt.reply(content)
+            await evt.reply(content, extra_content={"m.url_previews": []})
         else:
             await evt.reply("> There happened to be a problem while preparing the summary.")
 
@@ -328,7 +330,7 @@ class AniMangaBot(Plugin):
 
         content = await self.fmt.prepare_message(main_result, results)
         if content:
-            await evt.reply(content)
+            await evt.reply(content, extra_content={"m.url_previews": []})
         else:
             await evt.reply("> There happened to be a problem while preparing the summary.")
 
