@@ -85,7 +85,10 @@ class AniMangaBot(Plugin):
             await self._al_message_handler(evt, title, "MANGA")
 
     @command.passive(
-        regex="1️⃣|2️⃣|3️⃣|4️⃣|5️⃣|6️⃣|7️⃣|8️⃣|9️⃣|👎️",
+        regex=(
+                "[1-9](?:\uFE0F)?\u20E3|"  # number emojis
+                "\U0001F44E(?:[\uFE0E\uFE0F])?[\U0001F3FB-\U0001F3FF]?"  # :thumbsdown: emoji
+        ),
         field=lambda evt: evt.content.relates_to.key,
         event_type=EventType.REACTION,
         msgtypes=[]
@@ -118,9 +121,9 @@ class AniMangaBot(Plugin):
             return
 
         # Check if the bot message has been edited. Edited message won't have 'Other results'
-        # section, so only allow deleting the message
+        # section, so only allow deleting the message. First check is against :thumbsdown: emoji
         if (
-                key[0] != "👎️" and
+                not key[0].startswith("\U0001F44E") and
                 bot_message.unsigned and
                 "m.relations" in bot_message.unsigned
         ):
@@ -143,8 +146,8 @@ class AniMangaBot(Plugin):
         :param user_message: message bot replied to
         :param key: emoji key
         """
-        # User requested message to be redacted
-        if key == "👎️":
+        # User requested message to be redacted (:thumbsdown: emoji)
+        if key.startswith("\U0001F44E"):
             await self.client.redact(
                 room_id=evt.room_id,
                 event_id=bot_message.event_id,
