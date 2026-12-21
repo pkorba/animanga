@@ -654,5 +654,20 @@ class TestAniMangaParsers(TestAniMangaBot):
                 # Assert
                 self.assertListEqual(res, elem[1])
 
+    async def test_al_parse_time_watched(self):
+        # Arrange
+        config = (
+            (0, 0.0),
+            (1440, 1.0),
+            (6969, 4.8),
+        )
+        for minutes, expected_result in config:
+            with self.subTest(minutes=minutes, expected_result=expected_result):
+                # Act
+                result = await self.bot.pr._al_parse_time_watched(minutes)
+
+                # Assert
+                self.assertEqual(result, expected_result)
+
 if __name__ == '__main__':
     unittest.main()

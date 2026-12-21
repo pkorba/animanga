@@ -2,7 +2,7 @@ import unittest
 
 from mautrix.types import TextMessageEventContent
 
-from animanga.resources.datastructures import AniMangaData, SearchResult
+from animanga.resources.datastructures import AniMangaData, SearchResult, AnilistProfile
 from .base_test import TestAniMangaBot
 
 
@@ -1381,6 +1381,29 @@ class TestAniMangaFormatters(TestAniMangaBot):
 
                 # Assert
                 self.assertEqual(res, result)
+
+    async def test_prepare_profile_message_should_return_TextMessageEventContent(self):
+        # Arrange
+        self.bot.fmt.config = {"use_mal_api": False}
+        profile_data = AnilistProfile(
+            name="",
+            image="",
+            url="",
+            anime_count=0,
+            anime_days_watched=0.0,
+            anime_mean_score=0.0,
+            manga_count=0,
+            manga_chapters_read=0,
+            manga_mean_score=0.0,
+            donator_tier=0,
+            donator_badge="",
+        )
+
+        # Act
+        result = await self.bot.fmt.prepare_profile_message(profile_data)
+
+        # Assert
+        self.assertIsInstance(result, TextMessageEventContent)
 
 if __name__ == '__main__':
     unittest.main()
