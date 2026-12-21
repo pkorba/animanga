@@ -601,9 +601,9 @@ class Formatter:
 
         body = (
             f"> ## {await self._get_link(data.url, data.name, False)} {badge}  \n"
-            f"> {await self._get_link(urljoin(base_url, "animelist", False), "Anime List")} | "
+            f"> {await self._get_link(urljoin(base_url, "animelist"), "Anime List", False)} | "
             f"{await self._get_link(urljoin(base_url, "mangalist"), "Manga List", False)} | "
-            f"> {await self._get_link(urljoin(base_url, "favorites"), "Favorites", False)} | "
+            f"{await self._get_link(urljoin(base_url, "favorites"), "Favorites", False)} | "
             f"{await self._get_link(urljoin(base_url, "stats/anime/overview"), "Stats", False)}  \n"
             f"> Total Anime: **{data.anime_count}** | "
             f"Days Watched: **{data.anime_days_watched}** | "
