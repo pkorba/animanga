@@ -4,7 +4,7 @@ import re
 from typing import Any, Tuple, Type
 
 from PIL import Image, UnidentifiedImageError
-from aiohttp import ClientTimeout, ClientError
+from aiohttp import ClientTimeout, ClientError, ClientResponseError
 from mautrix.errors import MatrixResponseError
 from mautrix.types import EventType, ReactionEvent, BaseRoomEvent
 from mautrix.util.config import BaseProxyConfig, ConfigUpdateHelper
@@ -62,6 +62,24 @@ class AniMangaBot(Plugin):
             await self._mal_message_handler(evt, title, "ANIME")
         else:
             await self._al_message_handler(evt, title, "ANIME")
+
+    @command.new(
+        name="anilist",
+        help="View profile of AniList user",
+        require_subcommand=False,
+        arg_fallthrough=False
+    )
+    @command.argument("username", pass_raw=True, required=True)
+    async def anilist(self, evt: MessageEvent, username: str) -> None:
+        await evt.mark_read()
+        username = username.strip()
+        if not username:
+            await evt.reply(
+                "> **Usage:**  \n"
+                "> !anilist <username>"
+            )
+            return
+        await self.al_profile_handler(evt, username)
 
     @command.new(
         name="manga",
@@ -270,6 +288,33 @@ class AniMangaBot(Plugin):
         else:
             await evt.reply("> There happened to be a problem while preparing the summary.")
 
+    async def al_profile_handler(self, evt: MessageEvent, username: str) -> None:
+        try:
+            json = {
+                "query": queries.profile,
+                "variables": {
+                    "name": username
+                }
+            }
+            result_json = await self._al_get_results(json)
+        except ClientError as e:
+            await evt.reply(f"> {e}")
+            return
+
+        result = await self.pr.al_parse_profile(result_json)
+        if not result:
+            await evt.reply(f"Failed to find user *{username}*")
+            return
+
+        if result.image:
+            result.image = await self._get_matrix_image_url(result.image)
+
+        content = await self.fmt.prepare_profile_message(result)
+        if content:
+            await evt.reply(content, extra_content={"m.url_previews": []})
+        else:
+            await evt.reply("> There happened to be a problem while preparing the message.")
+
     async def _al_get_results(self, json: Any) -> Any:
         """
         Hit AniList API to get the results.
@@ -286,6 +331,17 @@ class AniMangaBot(Plugin):
                 raise_for_status=True
             )
             return await response.json()
+
+        except TimeoutError as e:
+            self.log.warning("AniList API request timed out.")
+            raise ClientError("Request timed out.") from e
+
+        except ClientResponseError as e:
+            if e.status == 404:
+                raise ClientError("Result not found.") from e
+            self.log.error(f"AniList API returned HTTP {e.status}: {e}")
+            raise ClientError("Connection to AniList API failed.") from e
+
         except ClientError as e:
             self.log.error(f"Connection to AniList API failed: {e}")
             raise ClientError("Connection to AniList API failed.") from e

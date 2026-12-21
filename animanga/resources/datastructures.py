@@ -1,51 +1,66 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Tuple
 
 
 @dataclass
 class SearchResult:
-    id: int = 0,
-    id_mal: int = 0,
-    title_en: str = "",
-    title_ro: str = "",
+    id: int = 0
+    id_mal: int = 0
+    title_en: str = ""
+    title_ro: str = ""
     media_type: str = ""
 
 
 @dataclass
 class AniMangaData:
-    id: int = 0,
-    id_mal: int = 0,
-    title_ro: str = "",
-    title_en: str = "",
-    title_ja: str = "",
-    type: str = "",
-    image: str = "",
-    start_date: str = "",
-    end_date: str = "",
-    description: str = "",
-    average_score: int = 0,
-    mean_score: int = 0,
-    votes: int = 0,
-    favorites: int = 0,
-    nsfw: bool = False,
-    format: str = "",
-    status: str = "",
-    genres: list[Tuple[str, int]] = [],
-    tags: list[Tuple[str, int]] = [],
-    episodes: int = 0,
-    season: str = "",
-    season_year: int = 0,
-    next_episode_num: int = 0,
-    next_episode_date: str = "",
-    duration: str = "",
-    relations: list[tuple[str, SearchResult]] = [],
-    studios: set[tuple[str, int]] = {},
-    studio_number: int = 0,
-    links: list[tuple[str, str]] = [],
-    volumes: int = 0,
-    chapters: int = 0,
-    trailer: tuple[str, str] = (),
-    authors: list[tuple[str, str, int]] = [],
+    id: int = 0
+    id_mal: int = 0
+    title_ro: str = ""
+    title_en: str = ""
+    title_ja: str = ""
+    type: str = ""
+    image: str = ""
+    start_date: str = ""
+    end_date: str = ""
+    description: str = ""
+    average_score: int = 0
+    mean_score: int = 0
+    votes: int = 0
+    favorites: int = 0
+    nsfw: bool = False
+    format: str = ""
+    status: str = ""
+    genres: list[tuple[str, int]] = field(default_factory=list)
+    tags: list[Tuple[str, int]] = field(default_factory=list)
+    episodes: int = 0
+    season: str = ""
+    season_year: int = 0
+    next_episode_num: int = 0
+    next_episode_date: str = ""
+    duration: str = ""
+    relations: list[tuple[str, SearchResult]] = field(default_factory=list)
+    studios: set[tuple[str, int]] = field(default_factory=set)
+    studio_number: int = 0
+    links: list[tuple[str, str]] = field(default_factory=list)
+    volumes: int = 0
+    chapters: int = 0
+    trailer: tuple[str, str] = ()
+    authors: list[tuple[str, str, int]] = field(default_factory=list)
+
+
+@dataclass
+class AnilistProfile:
+    name: str = ""
+    image: str = ""
+    url: str = ""
+    anime_count: int = 0
+    anime_days_watched: float = 0.0
+    anime_mean_score: float = 0.0
+    manga_count: int = 0
+    manga_chapters_read: int = 0
+    manga_mean_score: float = 0.0
+    donator_tier: int = 0
+    donator_badge: str = ""
 
 
 media_formats = {

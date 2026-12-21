@@ -173,3 +173,29 @@ query ($id: Int) {
     }
 }
 """
+
+profile = """
+query PublicUser($name: String) {
+    User(name: $name) {
+        name
+        avatar {
+            large
+        }
+        siteUrl
+        statistics {
+            anime {
+                minutesWatched
+                count
+                meanScore
+            }
+            manga {
+                chaptersRead
+                count
+                meanScore
+            }
+        }
+        donatorTier
+        donatorBadge
+    }
+}
+"""

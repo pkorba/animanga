@@ -1,9 +1,12 @@
+from urllib.parse import urljoin
+
 from mautrix.types import TextMessageEventContent, MessageType, Format
 from mautrix.util.config import BaseProxyConfig
 
 from .datastructures import (
     SearchResult,
     AniMangaData,
+    AnilistProfile,
     media_formats
 )
 
@@ -154,17 +157,17 @@ class Formatter:
 
         # HTML
         if is_html:
-            result += "<h3>"
-            result += f"{await self._get_link(al_url, f"{title}")}"
+            result += "<h2>"
+            result += f"{await self._get_link(al_url, title)}"
             if data.id_mal:
                 result += f" <sup>({await self._get_link(mal_url, "MAL")})</sup>"
             if data.nsfw:
                 result += " 🔞"
-            result += "</h3>"
+            result += "</h2>"
             return result
 
         # Markdown
-        result += f"> ### {await self._get_link(al_url, title, False)}"
+        result += f"> ## {await self._get_link(al_url, title, False)}"
         if data.id_mal:
             result += f" ({await self._get_link(mal_url, "MAL", False)})"
         if data.nsfw:
@@ -561,3 +564,58 @@ class Formatter:
         col1 = f"<div>{col1}</div>" if col1 else ""
         col2 = f"<div>{col2}</div>" if col2 else ""
         return f"{col1}{col2}"
+
+    async def prepare_profile_message(self, data: AnilistProfile) -> TextMessageEventContent:
+        base_url = data.url.rstrip("/") + "/"
+        badge_html = f"<code>{data.donator_badge}</code>" if data.donator_tier else ""
+        badge = f"`{data.donator_badge}`" if data.donator_tier else ""
+
+        profile_picture = await self._get_details(
+            "Profile picture",
+            await self._get_image(
+                data.image,
+                f"{data.name} profile picture",
+                (self.width, self.height)
+            )
+        ) if data.image else ""
+
+        html = (
+            f"<blockquote><h2>{await self._get_link(data.url, data.name)} {badge_html}</h2>"
+            f"{await self._get_link(urljoin(base_url, "animelist"), "Anime List")} | "
+            f"{await self._get_link(urljoin(base_url, "mangalist"), "Manga List")} | "
+            f"{await self._get_link(urljoin(base_url, "favorites"), "Favorites")} | "
+            f"{await self._get_link(urljoin(base_url, "stats/anime/overview"), "Stats")}<br>"
+            f"<table>"
+            f"<tr><th>Total Anime</th><th>Days Watched</th><th>Mean Score</th></tr>"
+            f"<tr><td><b>{data.anime_count}</b></td>"
+            f"<td><b>{data.anime_days_watched}</b></td>"
+            f"<td><b>{data.anime_mean_score}</b></td></tr>"
+            f"<tr><th>Total Manga</th><th>Chapters Read</th><th>Mean Score</th></tr>"
+            f"<tr><td><b>{data.manga_count}</b></td>"
+            f"<td><b>{data.manga_chapters_read}</b></td>"
+            f"<td><b>{data.manga_mean_score}</b></td></tr>"
+            f"</table>"
+            f"{profile_picture}"
+            f"</blockquote>"
+        )
+
+        body = (
+            f"> ## {await self._get_link(data.url, data.name, False)} {badge}  \n"
+            f"> {await self._get_link(urljoin(base_url, "animelist", False), "Anime List")} | "
+            f"{await self._get_link(urljoin(base_url, "mangalist"), "Manga List", False)} | "
+            f"> {await self._get_link(urljoin(base_url, "favorites"), "Favorites", False)} | "
+            f"{await self._get_link(urljoin(base_url, "stats/anime/overview"), "Stats", False)}  \n"
+            f"> Total Anime: **{data.anime_count}** | "
+            f"Days Watched: **{data.anime_days_watched}** | "
+            f"Mean Score: **{data.anime_mean_score}**  \n"
+            f"> Total Manga: **{data.manga_count}** | "
+            f"Chapters Read: **{data.manga_chapters_read}** | "
+            f"Mean Score: **{data.manga_mean_score}**"
+        )
+
+        return TextMessageEventContent(
+            msgtype=MessageType.NOTICE,
+            format=Format.HTML,
+            body=body,
+            formatted_body=html
+        )

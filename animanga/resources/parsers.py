@@ -7,6 +7,7 @@ from mautrix.util.logging import TraceLogger
 from .datastructures import (
     SearchResult,
     AniMangaData,
+    AnilistProfile,
     media_formats,
     statuses,
     relation_types,
@@ -386,3 +387,44 @@ class Parser:
             self.log.error(f"Incorrect '{name}' config value. Setting default value of {default}.")
             max_val = default
         return max_val
+
+    async def al_parse_profile(self, data: Any) -> AnilistProfile | None:
+        if data.get("error", None):
+            self.log.error(f"Error parsing results: {data["message"]}")
+            return None
+
+        default_image_suffix = "/file/anilistcdn/user/avatar/large/default.png"
+        data = data["data"]["User"]
+        anime_stats = data["statistics"].get("anime", {})
+        manga_stats = data["statistics"].get("manga", {})
+        avatar = (
+            data["avatar"].get("large", "")
+            if not data["avatar"].get("large", "").endswith(default_image_suffix)
+            else ""
+        )
+
+        return AnilistProfile(
+            name=data["name"],
+            image=avatar,
+            url=data["siteUrl"],
+            anime_count=anime_stats.get("count", 0),
+            anime_days_watched=await self._al_parse_time_watched(
+                anime_stats.get("minutesWatched", 0.0)
+            ),
+            anime_mean_score=anime_stats.get("meanScore", 0.0),
+            manga_count=manga_stats.get("count", 0),
+            manga_chapters_read=manga_stats.get("chaptersRead", 0),
+            manga_mean_score=manga_stats.get("meanScore", 0.0),
+            donator_tier=data["donatorTier"],
+            donator_badge=data["donatorBadge"],
+        )
+
+    async def _al_parse_time_watched(self, time: int) -> float:
+        """
+        Time in days
+        :param time: minutes
+        :return: X.Y days
+        """
+        if not time:
+            return 0.0
+        return round(time / 1440, 1)
