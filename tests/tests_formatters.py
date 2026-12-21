@@ -119,8 +119,8 @@ class TestAniMangaFormatters(TestAniMangaBot):
                 "MANGA",
                 True,
                 (
-                    '<h3><a href="https://anilist.co/manga/123">English</a> '
-                    '<sup>(<a href="https://myanimelist.net/manga/321">MAL</a>)</sup> 🔞</h3>'
+                    '<h2><a href="https://anilist.co/manga/123">English</a> '
+                    '<sup>(<a href="https://myanimelist.net/manga/321">MAL</a>)</sup> 🔞</h2>'
                 ),
                 True
             ),
@@ -131,7 +131,7 @@ class TestAniMangaFormatters(TestAniMangaBot):
                 "Romaji",
                 "",
                 False,
-                '<h3><a href="https://anilist.co/anime/123">Romaji</a></h3>',
+                '<h2><a href="https://anilist.co/anime/123">Romaji</a></h2>',
                 True
             ),
             (
@@ -142,7 +142,7 @@ class TestAniMangaFormatters(TestAniMangaBot):
                 "MANGA",
                 True,
                 (
-                    '> ### [English](https://anilist.co/manga/123) '
+                    '> ## [English](https://anilist.co/manga/123) '
                     '([MAL](https://myanimelist.net/manga/321)) 🔞  \n>  \n'
                 ),
                 False
@@ -154,7 +154,7 @@ class TestAniMangaFormatters(TestAniMangaBot):
                 "Romaji",
                 "",
                 False,
-                '> ### [Romaji](https://anilist.co/anime/123)  \n>  \n',
+                '> ## [Romaji](https://anilist.co/anime/123)  \n>  \n',
                 False
             )
         )
