@@ -12,8 +12,7 @@ from .datastructures import (
 
 
 class Formatter:
-    width = 230
-    height = 325
+    image_size: dict[str, tuple[int, int]] = {}
 
     def __init__(self, config: BaseProxyConfig | None) -> None:
         self.config = config
@@ -246,10 +245,11 @@ class Formatter:
         # Image
         if not data.image:
             return ""
+
         image = await self._get_image(
                 data.image,
                 f"Poster for {data.title_en if data.title_en else data.title_ro}",
-                (self.width, self.height),
+                self.image_size.pop(data.image, (0, 0)),
                 is_html
             )
         if is_html:
@@ -575,7 +575,7 @@ class Formatter:
             await self._get_image(
                 data.image,
                 f"{data.name} profile picture",
-                (self.width, self.height)
+                self.image_size.pop(data.image, (0, 0))
             )
         ) if data.image else ""
 

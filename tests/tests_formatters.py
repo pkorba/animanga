@@ -323,8 +323,7 @@ class TestAniMangaFormatters(TestAniMangaBot):
                 "Romaji",
                 "English",
                 (
-                    '<img src="https://example.com" alt="Poster for English" '
-                    'width="230" height="325" />'
+                    '<img src="https://example.com" alt="Poster for English" />'
                 ),
                 True
             ),
@@ -349,8 +348,7 @@ class TestAniMangaFormatters(TestAniMangaBot):
                 "Romaji",
                 None,
                 (
-                    '<img src="https://example.com" alt="Poster for Romaji" '
-                    'width="230" height="325" />'
+                    '<img src="https://example.com" alt="Poster for Romaji" />'
                 ),
                 True
             ),

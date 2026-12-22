@@ -31,7 +31,7 @@ class AniMangaBot(Plugin):
     al_url = "https://graphql.anilist.co"
     mal_url = "https://api.tenrai.org/v1"
     headers = {
-        "User-Agent": "AniMangaBot/2.1.0"
+        "User-Agent": "AniMangaBot/2.1.1"
     }
     pr = None
     fmt = None
@@ -457,11 +457,12 @@ class AniMangaBot(Plugin):
                 filename=f"image{extension}",
                 size=len(data)
             )
-            self.fmt.width, self.fmt.height = await self.loop.run_in_executor(
+            width, height = await self.loop.run_in_executor(
                 None,
                 self._get_image_dimensions,
                 data
             )
+            self.fmt.image_size[image_url] = (width, height)
         except ClientError as e:
             self.log.error(f"Downloading image - connection failed: {e}")
         except (ValueError, MatrixResponseError) as e:
