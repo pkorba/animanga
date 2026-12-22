@@ -1,6 +1,6 @@
 # AniManga Bot
 
-A maubot plugin that allows you to search for anime and manga in AniList or MyAnimeList (via [Tenrai API](https://tenrai.org/)) database.
+A maubot plugin that allows you to search for anime and manga in AniList or MyAnimeList (via [Tenrai API](https://tenrai.org/)) database. It also lets you view an overview of AniList user profile.
 
 The plugin requires `pillow` Python package that is not a part of the default maubot installation. It can be installed the same way you [install maubot](https://docs.mau.fi/maubot/usage/setup/index.html#production-setup):
 
@@ -19,10 +19,11 @@ pip install --upgrade pillow
 
 ## Usage
 
-Type the title of the anime or manga:
+Type the title of the anime or manga, or name of AniList user:
 ```
 !anime <title>
 !manga <title>
+!anilist <username>
 ```
 
 The bot allows for a one-time edit of the search result. You can replace the main result with an entry from the *Other results* list found in the *LINKS* section. To do this, react to the bot's message using the 1️⃣, 2️⃣, 3️⃣, etc., emojis, The number on the emoji corresponds to the number in the *Other results* list.
